@@ -75,6 +75,7 @@ class ServiceSubCommandBase(SubCommand):
             group=self.service_user,
             delete=True,
             _sudo=True,
+            _sudo_user=self.service_user,
         )
 
     @step
