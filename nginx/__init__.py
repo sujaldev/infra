@@ -71,7 +71,10 @@ class Deploy(NginxSubCommand):
     def run(self):
         self.sync_certs()
         self.sync_conf_dir()
-        self.generate_quadlets(SOURCE_DIR)
+        self.sync_template_directory(
+            SOURCE_DIR / "quadlets",
+            self.service_home / ".config/containers/systemd",
+        )
         self.systemd_daemon_reload()
         self.restart_service("nginx.service")
 
