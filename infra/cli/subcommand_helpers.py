@@ -5,12 +5,11 @@ from pathlib import Path
 from jinja2 import Environment
 from jinja2 import DictLoader
 from pyinfra.operations import files
-from pyinfra.operations import python
 from pyinfra.operations import server
 from pyinfra.operations import systemd
 
-from cli.registry import step
-from cli.registry import SubCommand
+from infra.cli.registry import step
+from infra.cli.registry import SubCommand
 
 
 class ServiceSubCommandBase(SubCommand):

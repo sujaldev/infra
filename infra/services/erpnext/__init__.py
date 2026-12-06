@@ -14,17 +14,17 @@ from pyinfra.operations import files
 from pyinfra.operations import server
 from pyinfra.operations import systemd
 
-from cli.registry import Command
-from cli.registry import step
-from cli.subcommand_helpers import make_service_subcommand
-from nginx import DEFAULT_SERVICE_USER as DEFAULT_NGINX_SERVICE_USER
-from nginx import DEFAULT_SERVICE_HOME as DEFAULT_NGINX_SERVICE_HOME
+from infra.cli.registry import Command
+from infra.cli.registry import step
+from infra.cli.subcommand_helpers import make_service_subcommand
+from infra.services.nginx import DEFAULT_SERVICE_USER as DEFAULT_NGINX_SERVICE_USER
+from infra.services.nginx import DEFAULT_SERVICE_HOME as DEFAULT_NGINX_SERVICE_HOME
 
 DEFAULT_SERVICE_USER = "erpnext"
 DEFAULT_SERVICE_HOME = Path("/srv") / DEFAULT_SERVICE_USER
 
-SOURCE_DIR = Path(__file__).parent.resolve()
-TEMPLATE_DOTENV_PATH = SOURCE_DIR / "template.env.jinja"
+RESOURCES = Path(__file__).parent.resolve() / "resources"
+TEMPLATE_DOTENV_PATH = RESOURCES / "template.env.jinja"
 
 ERPNextSubCommand = make_service_subcommand(DEFAULT_SERVICE_USER, DEFAULT_SERVICE_HOME)
 
@@ -167,7 +167,7 @@ class Setup(ERPNextSubCommand):
         # TODO: rsync directly as service_user to final destination
         #       when https://github.com/pyinfra-dev/pyinfra/pull/1950 is released.
         files.rsync(
-            src=str(SOURCE_DIR / "frappe_docker"),
+            src=str(RESOURCES / "frappe_docker"),
             dest="/tmp",
             flags=["-rlpt", "--delete", "--exclude=.git"],
             # _sudo=True,
@@ -186,7 +186,7 @@ class Setup(ERPNextSubCommand):
     @step
     def sync_apps_json(self):
         files.put(
-            src=str(SOURCE_DIR / "apps.json"),
+            src=str(RESOURCES / "apps.json"),
             dest=str(self.service_home / "apps.json"),
             user=self.service_user,
             group=self.service_user,
@@ -220,7 +220,7 @@ class Setup(ERPNextSubCommand):
         for site in self.sites:
             # noinspection bad-argument-type
             files.template(
-                src=str(SOURCE_DIR / "nginx.conf.jinja"),
+                src=str(RESOURCES / "nginx.conf.jinja"),
                 dest=str(self.nginx_service_home / "conf.d" / f"erpnext-{site}.conf"),
                 mode=600,
                 user=self.nginx_service_user,
@@ -256,14 +256,14 @@ class Setup(ERPNextSubCommand):
         self.generate_db_password_secret()
 
         template_kwargs = self.dotenv
-        template_kwargs["APPS_JSON_HASH"] = hashlib.sha256((SOURCE_DIR / "apps.json").read_bytes()).hexdigest()
+        template_kwargs["APPS_JSON_HASH"] = hashlib.sha256((RESOURCES / "apps.json").read_bytes()).hexdigest()
         self.sync_template_directory(
-            SOURCE_DIR / "quadlets",
+            RESOURCES / "quadlets",
             self.service_home / ".config/containers/systemd",
             **template_kwargs,
         )
         self.sync_template_directory(
-            SOURCE_DIR / "systemd",
+            RESOURCES / "systemd",
             self.service_home / ".config/systemd/user",
             **template_kwargs,
         )

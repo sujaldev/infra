@@ -2,14 +2,14 @@ from pathlib import Path
 
 from pyinfra.operations import files
 
-from cli.registry import Command
-from cli.registry import step
-from cli.subcommand_helpers import make_service_subcommand
+from infra.cli.registry import Command
+from infra.cli.registry import step
+from infra.cli.subcommand_helpers import make_service_subcommand
 
 DEFAULT_SERVICE_USER = "nginx"
 DEFAULT_SERVICE_HOME = Path("/srv") / DEFAULT_SERVICE_USER
 
-SOURCE_DIR = Path(__file__).parent.resolve()
+RESOURCES = Path(__file__).parent.resolve() / "resources"
 
 NginxSubCommand = make_service_subcommand(DEFAULT_SERVICE_USER, DEFAULT_SERVICE_HOME)
 
@@ -45,7 +45,7 @@ class Deploy(NginxSubCommand):
     @step
     def sync_certs(self):
         files.sync(
-            src=str(SOURCE_DIR / "certs"),
+            src=str(RESOURCES / "certs"),
             dest=str(self.service_home / "certs"),
             user=self.service_user,
             group=self.service_user,
@@ -59,7 +59,7 @@ class Deploy(NginxSubCommand):
     @step
     def sync_conf_dir(self):
         files.sync(
-            src=str(SOURCE_DIR / "conf.d"),
+            src=str(RESOURCES / "conf.d"),
             dest=str(self.service_home / "conf.d"),
             user=self.service_user,
             group=self.service_user,
@@ -72,7 +72,7 @@ class Deploy(NginxSubCommand):
         self.sync_certs()
         self.sync_conf_dir()
         self.sync_template_directory(
-            SOURCE_DIR / "quadlets",
+            RESOURCES / "quadlets",
             self.service_home / ".config/containers/systemd",
         )
         self.systemd_daemon_reload()

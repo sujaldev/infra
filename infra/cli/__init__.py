@@ -11,9 +11,9 @@ from pyinfra.api.operation import add_op
 from pyinfra.api.operations import run_ops
 from rich.logging import RichHandler
 
-from erpnext import ERPNext
-from nginx import Nginx
-from server_init import Server_Init
+from infra.services.erpnext import ERPNext
+from infra.services.nginx import Nginx
+from infra.services.server_init import Server_Init
 
 commands = [
     Server_Init(),

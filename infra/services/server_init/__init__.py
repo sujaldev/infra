@@ -5,11 +5,11 @@ from pyinfra.operations import files
 from pyinfra.operations import server
 from pyinfra.operations import systemd
 
-from cli.registry import Command
-from cli.registry import step
-from cli.registry import SubCommand
+from infra.cli.registry import Command
+from infra.cli.registry import step
+from infra.cli.registry import SubCommand
 
-SOURCE_DIR = Path(__file__).parent.resolve()
+RESOURCES = Path(__file__).parent.resolve() / "resources"
 
 
 class Setup(SubCommand):
@@ -42,7 +42,7 @@ class Setup(SubCommand):
         )
 
         files.put(
-            src=str(SOURCE_DIR / "journald.conf"),
+            src=str(RESOURCES / "journald.conf"),
             dest=f"{journald_conf_dir}/journald.conf",
             _sudo=True,
         )
